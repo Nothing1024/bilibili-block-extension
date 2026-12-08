@@ -1,14 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Bilibili 快速拉黑助手",
-  "version": "1.0.0",
-  "description": "读取并显示 Bilibili 网站的所有 Cookie 信息(包括 HttpOnly)",
-  "permissions": ["cookies", "activeTab"],
-  "host_permissions": ["*://*.bilibili.com/*", "*://api.bilibili.com/*"],
+  "version": "2.0.0",
+  "description": "快速拉黑或取消拉黑 Bilibili 用户，支持单个操作与批量处理",
+  "permissions": [
+    "cookies"
+  ],
+  "host_permissions": [
+    "*://*.bilibili.com/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["*://*.bilibili.com/*"],
-      "js": ["content.js"],
+      "matches": [
+        "*://*.bilibili.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
