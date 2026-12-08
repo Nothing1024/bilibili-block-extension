@@ -1,110 +1,149 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bilibili Cookie Reader</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bilibili 快速拉黑助手</title>
     <link rel="stylesheet" href="popup.css">
 </head>
+
 <body>
-    <div class="container">
-        <!-- 头部标题 -->
-        <header class="header">
-            <h1>🍪 Bilibili 助手</h1>
-            <p class="subtitle">Cookie 管理 & 批量拉黑工具</p>
+    <div class="app">
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Bilibili 拉黑助手</h1>
+                    <p>快速拉黑与批量黑名单管理</p>
+                </div>
+            </div>
         </header>
 
-        <!-- 统计信息 -->
-        <div class="stats">
-            <div class="stat-item">
-                <span class="stat-label">总数:</span>
-                <span class="stat-value" id="totalCount">0</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">HttpOnly:</span>
-                <span class="stat-value" id="httpOnlyCount">0</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">Secure:</span>
-                <span class="stat-value" id="secureCount">0</span>
-            </div>
+        <div class="nav-wrapper">
+            <nav class="segmented-tabs" role="tablist" aria-label="功能模式">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="single">
+                    单个操作
+                </button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="batch">
+                    批量处理
+                </button>
+            </nav>
         </div>
 
-        <!-- Tab 选项卡 -->
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="single">🔨 单个测试</button>
-            <button class="tab-btn" data-tab="batch">📦 批量操作</button>
-            <button class="tab-btn" data-tab="cookies">🍪 Cookie 列表</button>
-        </div>
-
-        <!-- Tab 内容区域 -->
-        <div class="tab-content">
-            <!-- 单个测试面板 -->
-            <div class="tab-panel active" id="tab-single">
-                <div class="panel-section">
-                    <h3>单个用户拉黑测试</h3>
-                    <div class="test-controls">
-                        <input type="text" id="testUserId" placeholder="输入用户ID" value="1042653845">
-                        <button id="blockBtn" class="btn btn-danger">拉黑</button>
-                        <button id="unblockBtn" class="btn btn-warning">取消拉黑</button>
+        <main class="main-content">
+            <!-- 单个操作面板 -->
+            <section class="tab-panel active" id="panel-single" role="tabpanel">
+                <div class="card">
+                    <label class="field-label" for="singleInput">用户 UID 或空间链接</label>
+                    <div class="input-group">
+                        <input type="text" id="singleInput" class="text-input"
+                            placeholder="例如: 1042653845 或 https://space.bilibili.com/1042653845" autocomplete="off"
+                            spellcheck="false">
+                        <button type="button" id="clearSingleBtn" class="icon-clear-btn" title="清空输入" hidden>
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+                                <path
+                                    d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
+                            </svg>
+                        </button>
                     </div>
-                    <div id="testResult" class="test-result" style="display: none;">
-                        <button id="checkUserBtn" class="btn btn-primary" style="width: 100%; margin-top: 12px;">
-                            🔍 查看用户空间验证结果
+                    <p class="field-hint">支持直接粘贴 B 站用户主页链接，将自动提取 UID</p>
+
+                    <div class="action-row">
+                        <button type="button" id="singleBlockBtn" class="btn btn-danger">
+                            拉黑用户
+                        </button>
+                        <button type="button" id="singleUnblockBtn" class="btn btn-outline">
+                            取消拉黑
                         </button>
                     </div>
                 </div>
-            </div>
+
+                <div class="card result-card" id="singleResultCard" hidden>
+                    <div class="result-header">
+                        <span class="result-badge" id="singleResultBadge">操作成功</span>
+                        <span class="result-uid" id="singleResultUid"></span>
+                    </div>
+                    <p class="result-message" id="singleResultMsg"></p>
+                    <button type="button" id="openSpaceBtn" class="btn btn-ghost btn-sm">
+                        前往用户空间验证 ↗
+                    </button>
+                </div>
+
+                <div class="info-note">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                        <path
+                            d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
+                    </svg>
+                    <span>通过当前浏览器 Bilibili 登录态直接调用接口，首次使用建议先测试单个 UID。</span>
+                </div>
+            </section>
 
             <!-- 批量操作面板 -->
-            <div class="tab-panel" id="tab-batch">
-                <div class="panel-section">
-                    <h3>批量拉黑操作</h3>
-                    <textarea id="urlInput" placeholder="粘贴空间链接列表，每行一个&#10;例如: https://space.bilibili.com/1042653845"></textarea>
-                    <div class="batch-controls">
-                        <button id="parseBtn" class="btn btn-primary">解析 UID</button>
-                        <button id="batchBlockBtn" class="btn btn-danger" disabled>批量拉黑</button>
-                        <button id="batchUnblockBtn" class="btn btn-warning" disabled>批量取消拉黑</button>
+            <section class="tab-panel" id="panel-batch" role="tabpanel">
+                <div class="card">
+                    <div class="field-header">
+                        <label class="field-label" for="batchInput">批量链接或 UID 列表</label>
+                        <button type="button" id="clearBatchBtn" class="link-btn">清空</button>
                     </div>
-                    <div id="uidList" class="uid-list"></div>
-                    <div id="batchProgress" class="batch-progress"></div>
-                </div>
-            </div>
-
-            <!-- Cookie 列表面板 -->
-            <div class="tab-panel" id="tab-cookies">
-                <div class="panel-section">
-                    <div class="cookie-actions">
-                        <button id="refreshBtn" class="btn btn-primary">🔄 刷新</button>
-                        <button id="copyBtn" class="btn btn-secondary">📋 复制全部</button>
-                        <button id="exportBtn" class="btn btn-secondary">💾 导出 JSON</button>
-                    </div>
-                    <div class="table-container">
-                        <table id="cookieTable">
-                            <thead>
-                                <tr>
-                                    <th>名称</th>
-                                    <th>值</th>
-                                    <th>域名</th>
-                                    <th>路径</th>
-                                    <th>HttpOnly</th>
-                                    <th>Secure</th>
-                                    <th>SameSite</th>
-                                </tr>
-                            </thead>
-                            <tbody id="cookieTableBody">
-                                <!-- 动态生成 -->
-                            </tbody>
-                        </table>
+                    <textarea id="batchInput" class="textarea-input"
+                        placeholder="每行粘贴一个空间链接或 UID，例如：&#10;https://space.bilibili.com/1042653845&#10;123456789"></textarea>
+                    <div class="parse-row">
+                        <button type="button" id="parseBtn" class="btn btn-secondary btn-sm">
+                            解析 UID
+                        </button>
+                        <span class="parsed-summary" id="parsedSummary">尚未解析</span>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- 状态提示 -->
-        <div class="status" id="status"></div>
+                <div class="card uid-list-card" id="uidListCard" hidden>
+                    <div class="progress-wrapper" id="progressWrapper" hidden>
+                        <div class="progress-meta">
+                            <span id="progressText">准备中...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="uid-list" id="uidList"></div>
+                </div>
+
+                <div class="batch-footer-actions">
+                    <button type="button" id="batchBlockBtn" class="btn btn-danger" disabled>
+                        批量拉黑
+                    </button>
+                    <button type="button" id="batchUnblockBtn" class="btn btn-outline" disabled>
+                        批量取消拉黑
+                    </button>
+                    <button type="button" id="batchStopBtn" class="btn btn-secondary" hidden>
+                        停止
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+            <button type="button" id="debugCookieBtn" class="debug-btn" title="将 Bilibili Cookie 输出到控制台用于调试">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M4.355.522a.5.5 0 0 1 .623.333l.291.956A4.979 4.979 0 0 1 8 1c1.007 0 1.946.298 2.731.811l.29-.956a.5.5 0 1 1 .957.29l-.41 1.352A4.985 4.985 0 0 1 13 6h.5a.5.5 0 0 1 0 1H13v1h1.5a.5.5 0 0 1 0 1H13v1h.5a.5.5 0 0 1 0 1H13a5 5 0 0 1-10 0h-.5a.5.5 0 0 1 0-1H3V9H1.5a.5.5 0 0 1 0-1H3V7h-.5a.5.5 0 0 1 0-1H3c0-1.397.573-2.66 1.497-3.568l-.41-1.352a.5.5 0 0 1 .268-.558zM10 6a2 2 0 1 0-4 0v4a2 2 0 1 0 4 0V6z" />
+                </svg>
+                <span>调试 Cookie</span>
+            </button>
+        </footer>
     </div>
 
-    <script src="popup.js"></script>
+    <script type="module" src="popup.js"></script>
 </body>
+
 </html>
